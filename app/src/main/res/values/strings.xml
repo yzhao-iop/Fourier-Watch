@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Fourier Watch</string>
+    <string name="module_description">用傅里叶级数绘制时间的息屏显示覆盖层，支持 ColorOS，实验性适配 MagicOS / HyperOS 等。</string>
+    <string name="widget_name">傅里叶时钟</string>
+    <string name="widget_description">用旋转的圆写出当前时间。</string>
+    <string name="lyrics_service_label">傅里叶时钟 · 歌词同步</string>
+</resources>

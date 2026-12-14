@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Lyrics are looked up on LRCLIB, NetEase, QQ Music and Apple Music
+         from the app process only. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Pomodoro phase ends must fire on time; a timer is an exact-alarm use. -->
+    <uses-permission
+        android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- Players that publish cover art as a content:// URI (QQ Music and
+         others) keep it behind their own provider; Android 11+ package
+         visibility hides those providers from us without this. The app only
+         opens the URI handed to it by the active MediaSession. Sideloaded
+         module, not a Play listing, so the Play policy warning is moot. -->
+    <uses-permission
+        android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
+
+    <queries>
+        <package android:name="org.lsposed.manager" />
+    </queries>
+
+    <application
+        android:name=".FourierApplication"
+        android:allowBackup="false"
+        android:description="@string/module_description"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.FourierWatch">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".ClockActivity"
+            android:exported="false"
+            android:theme="@style/Theme.FourierWatch.Fullscreen" />
+
+        <receiver
+            android:name=".widget.FourierWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/fourier_widget_info" />
+        </receiver>
+
+        <service
+            android:name=".widget.WidgetService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="clock_widget_refresh" />
+        </service>
+
+        <receiver
+            android:name=".widget.BootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- The LSPosed module runs inside the AOD host and cannot write this
+             app's preferences; it reports "loaded" with this broadcast. The
+             event only feeds the 息屏 status line. -->
+        <receiver
+            android:name=".aod.AodStatusReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.fourierwatch.clock.action.AOD_LOADED" />
+            </intent-filter>
+        </receiver>
+
+        <service
+            android:name=".lyrics.LyricsService"
+            android:exported="true"
+            android:label="@string/lyrics_service_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <receiver
+            android:name=".pomodoro.PomodoroReceiver"
+            android:exported="false" />
+    </application>
+</manifest>
