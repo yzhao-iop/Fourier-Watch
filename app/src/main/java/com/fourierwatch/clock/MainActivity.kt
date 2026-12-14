@@ -1055,13 +1055,13 @@ private fun LyricsPanel(
     Column(Modifier.fillMaxWidth()) {
         ToggleRow(
             label = "锁屏歌词",
-            hint = "读取正在播放的歌曲，依次从 LRCLIB、网易云、QQ 音乐、Apple Music 取同步歌词",
+            hint = "读取正在播放的歌曲，自动匹配同步歌词",
             checked = settings.lyricsEnabled,
         ) { update(settings.copy(lyricsEnabled = it)) }
         RowRule()
         ToggleRow(
             label = "歌词翻译",
-            hint = "从网易云或 QQ 音乐匹配译文，逐行对到原词的时间上",
+            hint = "自动匹配译文，逐行对到原词的时间上",
             checked = settings.lyricsTranslation,
         ) { update(settings.copy(lyricsTranslation = it)) }
         RowRule()
@@ -1122,7 +1122,7 @@ private fun LyricsPanel(
             modifier = Modifier.padding(top = 3.dp),
         )
         Text(
-            text = "歌词只在本机查询 LRCLIB、网易云、QQ 音乐与 Apple Music，不上传任何内容。",
+            text = "歌词只在本机查询公开歌词接口，不上传任何内容。",
             style = MaterialTheme.typography.bodySmall,
             color = colors.inkMuted,
             modifier = Modifier.padding(top = 12.dp),
